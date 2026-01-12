@@ -1,0 +1,10 @@
+[
+  {
+    "table": "APP_USER.ORDER_FILLS",
+    "column_type_map": [
+      { "column": "TIME_ID", "source_type": "DATE", "crdb_type": "TIMESTAMP(0)" },
+      { "column": "QUANTITY_SOLD", "source_type": "NUMBER", "crdb_type": "INT2" },
+      { "column": "AMOUNT_SOLD", "source_type": "NUMBER", "crdb_type": "DECIMAL(8,2)" }
+    ]
+  }
+]

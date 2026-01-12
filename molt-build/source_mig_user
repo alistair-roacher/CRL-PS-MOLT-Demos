@@ -1,0 +1,1 @@
+sqlplus 'C##MIGRATION_USER/migpass@orafree:1521/FREEPDB1'

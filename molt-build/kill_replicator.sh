@@ -1,0 +1,1 @@
+kill -9 `ps -ef|egrep '[r]eplicator'|awk '{print $2}'` 2>/dev/null

@@ -1,0 +1,2 @@
+ALTER TRIGGER APP_USER.order_set_id DISABLE;
+ALTER TRIGGER APP_USER.order_fill_set_id DISABLE;

@@ -1,0 +1,1 @@
+  ALTER TABLE order_fills ADD CONSTRAINT order_id_fk FOREIGN KEY (order_id) REFERENCES orders(order_id);
