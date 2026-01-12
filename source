@@ -1,0 +1,1 @@
+sql 'APP_USER/apppass@orafree:1521/FREEPDB1'
