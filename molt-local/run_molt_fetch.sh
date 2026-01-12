@@ -1,0 +1,15 @@
+molt fetch \
+--source 'oracle://C%23%23MIGRATION_USER:migpass@localhost:1521/FREEPDB1' \
+--source-cdb 'oracle://C%23%23MIGRATION_USER:migpass@localhost:1521/FREE' \
+--target 'postgres://root@localhost:26257/target?sslmode=disable' \
+--case-sensitive=false \
+--mode data-load \
+--direct-copy \
+--schema-filter 'APP_USER' \
+--table-filter '.*' \
+--table-exclusion-filter 'replicator_sentinal' \
+--table-handling truncate-if-exists \
+--use-console-writer \
+--allow-tls-mode-disable \
+--transformations-file transforms.json \
+--logging info

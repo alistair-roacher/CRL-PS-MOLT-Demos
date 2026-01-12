@@ -1,0 +1,1 @@
+cockroach-sql --url 'postgres://root@localhost:26257/target?sslmode=disable'

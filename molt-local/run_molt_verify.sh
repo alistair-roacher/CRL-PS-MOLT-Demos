@@ -1,0 +1,12 @@
+molt verify \
+--source 'oracle://C%23%23MIGRATION_USER:migpass@localhost:1521/FREEPDB1' \
+--source-cdb 'oracle://C%23%23MIGRATION_USER:migpass@localhost:1521/FREE' \
+--target 'postgres://root@localhost:26257/target?sslmode=disable' \
+--case-sensitive=false \
+--schema-filter 'APP_USER' \
+--table-filter '.*' \
+--table-exclusion-filter 'REPLICATOR_SENTINAL' \
+--transformations-file 'transforms.json' \
+--allow-tls-mode-disable \
+--use-console-writer \
+--logging info
