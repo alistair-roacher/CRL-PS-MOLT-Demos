@@ -6,7 +6,7 @@ This project demonstrates a full Oracle → CockroachDB replication pipeline usi
 ---
 
 ## 📁 Project Directories
-
+<pre>
 +---------------------------|--------------------------------------------------------------------------------------------------------------------+
 | Directory                 | Description                                                                                                        |
 +---------------------------+--------------------------------------------------------------------------------------------------------------------+
@@ -17,9 +17,9 @@ This project demonstrates a full Oracle → CockroachDB replication pipeline usi
 | `molt-local`              | Provided to give the option of running molt and replicator locally on the host                                     |
 | `ora-app-build`           | Dockerfile and assets required to build the order-ora-app custom image (used to generate load against the source)  |
 | `script-files`            | Shell scripts for setting up and clearing down the container environment for MOLT testing                          |
-| `sql-files`               | SQL scripts for setting up the source and target environments and craeting the schemas                                          |
+| `sql-files`               | SQL scripts for setting up the source and target environments and craeting the schemas                             |
 +---------------------------|--------------------------------------------------------------------------------------------------------------------+
-
+</pre>
 ## 🚀 Quick Start
 
 ### 1. 🛠 Prerequisites
@@ -38,7 +38,7 @@ Make sure you have the following installed:
 chmod +x full_pipeline.sh
 ./full_pipeline.sh
 ```
-
+<pre>
 The script will:
 
 🛠 Run script `00_prereqs.sh` to build the custom images and create a Docker/Podman network and volumns
@@ -67,14 +67,15 @@ The script will:
 👀 One final MOLT Verify - are the source and target still (almost) identical? If not why not? Hint: what are those pesky Oracle triggers doing?
 
 The script will pause at each step and wait for you to press [Enter] to continue. Use this time to inspect output, logs, or states.
-
+</pre>
 
 ### 3. 🧪 Perform your own experiments
 
+<pre>
 🚀 Try running some or all or the workflow manually - using the scripts provided
 🚀 What additional step is missing in the short outage? Hint: one of the SQL scripts on the MOLT container needs to be run 
 🚀 Should there be sequences in the target schema? What are the alternatives? Try one or more of them out.
-
+</pre>
 
 ### 4. 🧹 Reset the environment
 
