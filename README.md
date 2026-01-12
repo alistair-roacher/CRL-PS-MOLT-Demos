@@ -1,4 +1,4 @@
-# 📦 Postgres to CockroachDB Migration of Replicated Order Pipeline Demo
+# 📦 Oracle to CockroachDB MOLT Migration Demo
 
 
 This project demonstrates a full Oracle → CockroachDB replication pipeline using [`molt`](https://github.com/cockroachdb/molt), with ongoing logical replication of order data.  Many thanks to David Lukens for the basic framework and Arun Sankaranarayanan for help with failback replication.
