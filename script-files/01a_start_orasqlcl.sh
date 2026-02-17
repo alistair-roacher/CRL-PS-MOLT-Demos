@@ -1,7 +1,9 @@
+#!/bin/bash
+DOCKER="${DOCKER:-podman}"
 
-FULLPATH=`realpath ${BASH_SOURCE[0]}`
-THISDIR=`dirname $FULLPATH`
-FULLDIR=`dirname $THISDIR`
+FULLPATH=$(realpath "${BASH_SOURCE[0]}")
+THISDIR=$(dirname "$FULLPATH")
+FULLDIR=$(dirname "$THISDIR")
 
 # ---------------
 # Start container

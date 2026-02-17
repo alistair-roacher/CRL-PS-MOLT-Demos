@@ -5,6 +5,7 @@ from sqlalchemy import create_engine, text                  # type: ignore
 from sqlalchemy.exc import OperationalError, DatabaseError  # type: ignore
 from sqlalchemy.pool import QueuePool                       # type: ignore
 
+# WARNING: demo-only credentials — do NOT use in production
 # Oracle connection string format: 'oracle+cx_oracle://app_user:@localhost:1521/?service_name=service'
 DATABASE_URL = "oracle+cx_oracle://app_user:apppass@orafree:1521/?service_name=freepdb1"
 
@@ -23,10 +24,12 @@ def run_transaction_with_retries(sql1, sql2, params1=None, params2=None, max_ret
     while attempt < max_retries:
         try:
             with engine.begin() as conn:  # Transaction scope
+                # Get the next sequence value — this is the ID the trigger will assign
+                result = conn.execute(text("SELECT APP_USER.order_seq.NEXTVAL FROM dual"), {})
+                next_id = result.scalar()
+                params1['order_id'] = next_id
                 conn.execute(text(sql1), params1 or {})
-                result = conn.execute(text('SELECT max(order_id) FROM orders;'), {})
-                parent_id = result.scalar()
-                params2['order_id'] = parent_id 
+                params2['order_id'] = next_id
                 conn.execute(text(sql2), params2 or {})
             print("Transaction committed successfully.")
             return
@@ -43,14 +46,14 @@ def run_transaction_with_retries(sql1, sql2, params1=None, params2=None, max_ret
 
 # Example usage
 if __name__ == "__main__":
-    sql_orders = """ 
-    INSERT INTO orders (account_id, symbol, order_started, total_shares_purchased, total_cost_of_order)
-        VALUES (1,'ORCL',systimestamp,:total,:cost);
+    sql_orders = """
+    INSERT INTO orders (order_id, account_id, symbol, order_started, total_shares_purchased, total_cost_of_order)
+        VALUES (:order_id, 1,'ORCL',systimestamp,:total,:cost)
 """
-    sql_order_fills = """ 
-    INSERT INTO order_fills 
-    (order_id, account_id, symbol, fill_time, shares_filled, total_cost_of_fill, price_at_time_of_fill) 
-        VALUES (:order_id, 1,'ORCL',sysdate,:total,:cost,:price);
+    sql_order_fills = """
+    INSERT INTO order_fills
+    (order_id, account_id, symbol, fill_time, shares_filled, total_cost_of_fill, price_at_time_of_fill)
+        VALUES (:order_id, 1,'ORCL',sysdate,:total,:cost,:price)
 """
     while True:
         params_orders = {"total": 100, "cost": 238.56}

@@ -1,0 +1,17 @@
+# Generated files
+fetch.log
+verify.log
+*.log
+
+# Cert files
+certs/
+
+# MOLT bucket (shared container data)
+molt-bucket/
+
+# OS files
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc

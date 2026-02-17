@@ -1,3 +1,6 @@
+#!/bin/bash
+DOCKER="${DOCKER:-podman}"
+
 # -------------------
 # Start app on target
 # -------------------

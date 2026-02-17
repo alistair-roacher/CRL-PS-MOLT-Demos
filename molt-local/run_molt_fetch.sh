@@ -7,7 +7,7 @@ molt fetch \
 --direct-copy \
 --schema-filter 'APP_USER' \
 --table-filter '.*' \
---table-exclusion-filter 'replicator_sentinal' \
+--table-exclusion-filter 'REPLICATOR_SENTINEL' \
 --table-handling truncate-if-exists \
 --use-console-writer \
 --allow-tls-mode-disable \

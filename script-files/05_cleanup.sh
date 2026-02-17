@@ -1,3 +1,5 @@
+#!/bin/bash
+DOCKER="${DOCKER:-podman}"
 
 echo "🧹 Resetting environment..."
 

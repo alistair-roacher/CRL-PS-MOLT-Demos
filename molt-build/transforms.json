@@ -4,16 +4,6 @@
       "id": 101,
       "resource_specifier": { "schema": "APP_USER" },
       "schema_rename_opts": { "value": "public" }
-    },
-    {
-      "id": 201,
-      "resource_specifier": { "schema": "HR" },
-      "schema_rename_opts": { "value": "human_resources" }
-    },
-    {
-      "id": 301,
-      "resource_specifier": { "schema": "SH" },
-      "schema_rename_opts": { "value": "sales_history" }
     }
   ]
 }
