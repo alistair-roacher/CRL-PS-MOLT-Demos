@@ -7,18 +7,18 @@ This project demonstrates a full Oracle → CockroachDB replication pipeline usi
 
 ## 📁 Project Directories
 <pre>
-+---------------------------|--------------------------------------------------------------------------------------------------------------------+
-| Directory                 | Description                                                                                                        |
-+---------------------------+--------------------------------------------------------------------------------------------------------------------+
-| `certs`                   | Initially empty. Not currently used. May be used in the future to store certs to be accessed by containers.        |
-| `crdb-app-build`          | Dockerfile and assets required to build the order-crdb-app custom image (used to generate load against the target) |
-| `molt-bucket`             | Initially empty. Not currently used. May be used in the future to store files to be shared between containers      |
-| `molt-build`              | Dockerfile and assets required to build the molt-oracle custom image (used to run molt and replicator binaries)    |
-| `molt-local`              | Provided to give the option of running molt and replicator locally on the host                                     |
-| `ora-app-build`           | Dockerfile and assets required to build the order-ora-app custom image (used to generate load against the source)  |
-| `script-files`            | Shell scripts for setting up and clearing down the container environment for MOLT testing                          |
-| `sql-files`               | SQL scripts for setting up the source and target environments and craeting the schemas                             |
-+---------------------------|--------------------------------------------------------------------------------------------------------------------+
++------------------|--------------------------------------------------------------------------------------------------------------------+
+| Directory        | Description                                                                                                        |
++------------------+--------------------------------------------------------------------------------------------------------------------+
+| certs            | Initially empty. Not currently used. May be used in the future to store certs to be accessed by containers.        |
+| crdb-app-build   | Dockerfile and assets required to build the order-crdb-app custom image (used to generate load against the target) |
+| molt-bucket      | Initially empty. Not currently used. May be used in the future to store files to be shared between containers      |
+| molt-build       | Dockerfile and assets required to build the molt-oracle custom image (used to run molt and replicator binaries)    |
+| molt-local       | Provided to give the option of running molt and replicator locally on the host                                     |
+| ora-app-build    | Dockerfile and assets required to build the order-ora-app custom image (used to generate load against the source)  |
+| script-files     | Shell scripts for setting up and clearing down the container environment for MOLT testing                          |
+| sql-files        | SQL scripts for setting up the source and target environments and craeting the schemas                             |
++------------------|--------------------------------------------------------------------------------------------------------------------+
 </pre>
 ## 🚀 Quick Start
 
