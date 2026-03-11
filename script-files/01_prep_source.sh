@@ -1,7 +1,9 @@
+#!/bin/bash
+DOCKER="${DOCKER:-podman}"
 
-FULLPATH=`realpath ${BASH_SOURCE[0]}`
-THISDIR=`dirname $FULLPATH`
-FULLDIR=`dirname $THISDIR`
+FULLPATH=$(realpath "${BASH_SOURCE[0]}")
+THISDIR=$(dirname "$FULLPATH")
+FULLDIR=$(dirname "$THISDIR")
 
 # ------------
 # Start Oracle
@@ -13,8 +15,15 @@ ${DOCKER} run --name orafree --hostname orafree -dt \
 -v "oracledb:/opt/oracle/oradata" \
 container-registry.oracle.com/database/free:latest
 
-# Allow time for the Oracle database to be created
-sleep 10
+# Wait for Oracle to be ready (first run can take 60-120s to create the database)
+echo "⏳ Waiting for Oracle to be ready..."
+for i in $(seq 1 60); do
+  if ${DOCKER} exec orafree sqlplus -s / as sysdba <<< "SELECT 1 FROM dual;" >/dev/null 2>&1; then
+    echo "✅ Oracle is ready"
+    break
+  fi
+  sleep 5
+done
 
 # ------------
 # Copy files

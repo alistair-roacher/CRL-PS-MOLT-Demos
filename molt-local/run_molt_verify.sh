@@ -5,7 +5,7 @@ molt verify \
 --case-sensitive=false \
 --schema-filter 'APP_USER' \
 --table-filter '.*' \
---table-exclusion-filter 'REPLICATOR_SENTINAL' \
+--table-exclusion-filter 'REPLICATOR_SENTINEL' \
 --transformations-file 'transforms.json' \
 --allow-tls-mode-disable \
 --use-console-writer \

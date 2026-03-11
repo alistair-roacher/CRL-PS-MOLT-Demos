@@ -1,3 +1,5 @@
+#!/bin/bash
+# WARNING: --disableAuthentication is demo-only. Enable auth in production.
 nohup replicator start \
   --targetConn 'oracle://app_user:apppass@orafree:1521/FREEPDB1' \
   --stagingConn 'postgres://root@cockroach:26257/defaultdb?sslmode=disable' \

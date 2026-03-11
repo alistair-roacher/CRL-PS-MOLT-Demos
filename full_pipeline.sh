@@ -6,9 +6,9 @@
 # Configuration
 # ========================
 
-#Pick one of the two below to use and uncomment it.
-# export DOCKER="docker" 
-export DOCKER="podman"
+# Pick one of the two below to use and uncomment it, or set DOCKER in your shell.
+# export DOCKER="docker"
+export DOCKER="${DOCKER:-podman}"
 
 SCHEMA_DIR="./molt-bucket"
 SCRIPT_DIR="./script-files"
@@ -17,9 +17,9 @@ CONVERTED_SCHEMA="$SCHEMA_FILE.1"
 FETCH_LOG="fetch.log"
 VERIFY_LOG="verify.log"
 TEXT_WIDTH="80"
-TOTALSTAGES="27"
 SKIPTOSTAGE=1
 
+# WARNING: demo-only credentials — do NOT use in production
 ORACLE_SQLPLUS='APP_USER/apppass@orafree:1521/FREEPDB1'
 ORACLE_PDB_MOLT='oracle://C%23%23MIGRATION_USER:migpass@orafree:1521/FREE'
 ORACLE_CDB_MOLT='oracle://C%23%23MIGRATION_USER:migpass@orafree:1521/FREE'
@@ -27,11 +27,22 @@ CRDB_TARGET_MOLT='postgres://root@cockroach:26257/target?sslmode=disable'
 CRDB_STAGING_FORWARD='postgres://root@cockroach:26257/replicator_forward?sslmode=disable'
 CRDB_STAGING_REVERSE='postgres://root@cockroach:26257/replicator_failback?sslmode=disable'
 
-if [[ "${1:-}" == "--nopause" ]]; then
-  NOPAUSE=1
-  else
-  NOPAUSE=0
-fi
+NOPAUSE=0
+RESET=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --nopause)  NOPAUSE=1; shift ;;
+    --reset|-r) RESET=1; shift ;;
+    --skipto)
+      if [[ -n "${2:-}" && "$2" =~ ^[0-9]+$ ]]; then
+        SKIPTOSTAGE=$2; shift 2
+      else
+        echo "Error: --skipto requires a numeric stage number"; exit 2
+      fi ;;
+    *) echo "Unknown option: $1"; exit 1 ;;
+  esac
+done
 
 pause() {
   echo ""
@@ -85,7 +96,7 @@ do_stage() {
     print_cmd "$3"
     pause
     echo "---Running"
-    eval "$3"
+    eval "$3"  # safe: all CMD strings are defined internally in this script
     echo "---Done"
     pause
   fi
@@ -94,9 +105,9 @@ do_stage() {
 function verify() {
   TITLE="👀 Run MOLT verify"
   TEXT="We are using MOLT verify to compare the source and target data. $1"
-  CMD="${DOCKER} exec -it molt bash run_molt_verify.sh > ${VERIFY_LOG} "
+  CMD="${DOCKER} exec -i molt bash run_molt_verify.sh > ${VERIFY_LOG} "
   do_stage "$TITLE" "$TEXT" "$CMD"
-  egrep 'type.:.summary' ${VERIFY_LOG} | jq
+  grep -E 'type.:.summary' ${VERIFY_LOG} | jq
   pause
 }
 
@@ -104,29 +115,16 @@ function verify() {
 # ========================
 # --reset option
 # ========================
-if [[ "${1:-}" == "--reset" ]]; then
-
+if [[ $RESET == "1" ]]; then
   echo "🧼 Removing files ..."
   rm -f certs/* fetch.log verify.log
-
   ${SCRIPT_DIR}/05_cleanup.sh
-
   echo "✅ Environment fully reset."
   exit 0
 fi
 
-# ========================
-# --skipto option
-# ========================
-if [[ "${1:-}" == "--skipto" ]]; then
-
-  if [[ -n "$2" ]]; then
-    SKIPTOSTAGE=$2
-  else
-    echo "Error: --skipto option requires a stage number"
-    exit 2
-  fi
-fi
+# Dynamic stage count — stays in sync as stages are added/removed
+TOTALSTAGES=$(grep -c '^do_stage ' "$0" || true)
 
 # ========================
 # Get images and build network
@@ -151,7 +149,7 @@ do_stage "$TITLE" "$TEXT" "$CMD"
 # ========================
 TITLE="Check Oracle schema"
 TEXT="Check Oracle source schema by describing both tables"
-CMD="${DOCKER} exec -it orafree sqlplus / as sysdba @check_source"
+CMD="${DOCKER} exec -i orafree sqlplus / as sysdba @check_source"
 do_stage "$TITLE" "$TEXT" "$CMD"
 
 # ========================
@@ -168,7 +166,7 @@ do_stage "$TITLE" "$TEXT" "$CMD"
 # ========================
 TITLE="Check CockroachDB schema"
 TEXT="This command will verify that the tables have been successfully created in CockroachDB."
-CMD="${DOCKER} exec -it cockroach cockroach sql --insecure --database=target -e 'SHOW CREATE orders;SHOW CREATE order_fills;' "
+CMD="${DOCKER} exec -i cockroach cockroach sql --insecure --database=target -e 'SHOW CREATE orders;SHOW CREATE order_fills;' "
 do_stage "$TITLE" "$TEXT" "$CMD"
 
 TITLE="Check counts"
@@ -190,12 +188,12 @@ do_stage "$TITLE" "$TEXT" "$CMD"
 # ========================
 TITLE="Check Oracle connectivity"
 TEXT="Ensure that the MOLT container can successfully connect to the source Oracle instance. Type exit or quit when done."
-CMD="${DOCKER} exec -it molt bash ./source_mig_user"
+CMD="${DOCKER} exec -i molt bash ./source_mig_user"
 do_stage "$TITLE" "$TEXT" "$CMD"
 
 TITLE="Check CRDB connectivity"
 TEXT="Ensure that the MOLT container can successfully connect to the target CRDB cluster. Type exit or quit when done."
-CMD="${DOCKER} exec -it molt bash ./target"
+CMD="${DOCKER} exec -i molt bash ./target"
 do_stage "$TITLE" "$TEXT" "$CMD"
 
 # ========================
@@ -203,10 +201,15 @@ do_stage "$TITLE" "$TEXT" "$CMD"
 # ========================
 TITLE="Run MOLT fetch"
 TEXT="MOLT fetch does the initial data copy from Oracle to CockroachDB.  Ongoing replication will come in a later step."
-CMD="${DOCKER} exec -it molt bash run_molt_fetch.sh | tee ${FETCH_LOG} "
+CMD="${DOCKER} exec -i molt bash run_molt_fetch.sh | tee ${FETCH_LOG} "
 do_stage "$TITLE" "$TEXT" "$CMD"
 
-FETCH_SCN=`grep 'backfillFromSCN' ${FETCH_LOG}|head -1|jq  '.cdc_cursor'|cut -d'=' -f2|cut -d',' -f1`
+FETCH_SCN=$(grep 'backfillFromSCN' ${FETCH_LOG} | head -1 | jq '.cdc_cursor' | cut -d'=' -f2 | cut -d',' -f1)
+if [[ -z "${FETCH_SCN}" ]]; then
+  echo "❌ ERROR: Failed to extract FETCH_SCN from ${FETCH_LOG}. Check fetch output."
+  exit 1
+fi
+echo "📌 Captured FETCH_SCN: ${FETCH_SCN}"
 
 # ========================
 # Run molt verify 
@@ -276,7 +279,7 @@ TITLE="Get CRDB cluster logical timestamp"
 TEXT="Now we will get the CockroachCB cluster logical timestamp for the changefeed cursor parameter.  This will allow the changefeed to begin from the moment after our forward migration was stopped."
 CMD=""
 do_stage "$TITLE" "$TEXT" "$CMD"
-CLUSTER_LOGICAL_TIMESTAMP=`${DOCKER} exec cockroach cockroach sql --database=target --insecure --format csv -e "SELECT cluster_logical_timestamp();" | tail -n -1`
+CLUSTER_LOGICAL_TIMESTAMP=$(${DOCKER} exec cockroach cockroach sql --database=target --insecure --format csv -e "SELECT cluster_logical_timestamp();" | tail -n -1)
 echo ${CLUSTER_LOGICAL_TIMESTAMP}
 echo
 

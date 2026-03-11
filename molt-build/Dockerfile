@@ -19,7 +19,7 @@ RUN apt-get -y update && apt-get -y install curl && apt-get -y install zip && \
 COPY . /molt    
 RUN chmod +x *.sh source target
 
-ENV ORACLE_HOME=/molt/instantclient_23_26 LD_LIBRARY_PATH=/molt/instantclient_23_26 \ 
+ENV ORACLE_HOME=/molt/instantclient_23_26 LD_LIBRARY_PATH=/molt/instantclient_23_26 \
     PATH=/molt:/molt/instantclient_23_26:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 ENTRYPOINT ["/usr/bin/bash", "-l"]

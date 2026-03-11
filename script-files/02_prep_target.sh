@@ -1,7 +1,9 @@
+#!/bin/bash
+DOCKER="${DOCKER:-podman}"
 
-FULLPATH=`realpath ${BASH_SOURCE[0]}`
-THISDIR=`dirname $FULLPATH`
-FULLDIR=`dirname $THISDIR`
+FULLPATH=$(realpath "${BASH_SOURCE[0]}")
+THISDIR=$(dirname "$FULLPATH")
+FULLDIR=$(dirname "$THISDIR")
 
 # ------------
 # Start image
@@ -14,8 +16,15 @@ ${DOCKER} run -dt --net moltdemo -p 26257:26257 -p 8090:8090 \
   --listen-addr=:26257 --advertise-addr=:26257 --http-addr=:8090 \
   --insecure
 
-# Allow time for the cluster to initialise
-sleep 30
+# Wait for CockroachDB to be ready
+echo "⏳ Waiting for CockroachDB to be ready..."
+for i in $(seq 1 30); do
+  if ${DOCKER} exec cockroach cockroach sql --insecure -e "SELECT 1;" >/dev/null 2>&1; then
+    echo "✅ CockroachDB is ready"
+    break
+  fi
+  sleep 5
+done
 
 # ------------
 # Copy files
